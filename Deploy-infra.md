@@ -8,6 +8,10 @@ Infrastructure resources for atomiCoconut
 1. Deploy/Update/Destroy: 
     - Using the atomiCoconut CLI (recommended)
         1. Go to `atomiCoconut-infra/cli` directory
+        1. If required install dependencies
+            ```
+            pip3 install -r requirements.txt
+            ```
         1. Run
             ```
             python3 aco.py
@@ -48,7 +52,7 @@ Infrastructure resources for atomiCoconut
                 ```
                 cat .terraform/terraform.tfstate
                 ```
-            1. If you need to change the state environment (otherwise skip this) run the terraform init command detailed
+            1. If you need to change the state environment (otherwise skip this) run the terraform init command detailed above
             1. Finally
                 ```
                 terraform destroy
