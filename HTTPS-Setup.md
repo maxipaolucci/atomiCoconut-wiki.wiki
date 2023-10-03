@@ -32,11 +32,30 @@ Apart from all the configuration for the different environments in the **nginx**
     - Check cronjobs were created and started. Run: `crontab -l`
     - Check cronjobs logs. Run: `cat /var/spool/mail/ec2-user`
 1. Deploy application to AWS using **AWS CodePipeline**
-1. Back in **EC2 instance** we will download the real certificates from: 1) Directly from Letsencrypt or 2) from a backup in S3, and finally reload our nginx container
-    1. Run: `sh request_letsencrypt_certs.sh [staging] [environment]` \
-       Where:
-       - staging: 0 or 1 (use 1 when testing the script to avoid the limit rate on letsencrypt)
-       - environment: leave empty for prod or "testing" for testing environment
+1. Back in **EC2 instance** we will download the real certificates from
+
+    1. 
+        - Directly from Letsencrypt:
+            ```
+            sh request_letsencrypt_certs.sh [staging] [environment]
+            ```
+            Where:
+            - staging: 0 or 1 (use 1 when testing the script to avoid the limit rate on letsencrypt)
+            - environment: leave empty for prod or "testing" for testing environment  
+        - From a backup in S3:
+            ```
+            ./retrieve-letsencrypt-from-s3-bkp.sh [environment] [bkp_date]
+            ```
+            Where:
+            - environment: empty for prod ("") or "testing" for testing environment
+            - bkp_date: date of the backup to use in the format YYMMDD 
+    1. Finally reload our nginx container
+        ```
+        sh reload_nginx.sh [environment]
+        ```
+        Where:
+        - environment: empty for prod ("") or "testing" for testing environment
+       
 1. Setup **Certbot** to look for new certificates every 12hs (certificates are valid for 3 months). In **EC2 instance** run: `sh start_certbot_renew.sh`
     > **Note**: to check the renewal attempts in certbot container run: `docker logs -t [certbot_container_id]`  
 
