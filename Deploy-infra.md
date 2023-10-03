@@ -1,24 +1,59 @@
 # atomiCoconut-infra
 Infrastructure resources for atomiCoconut
 
-## Deploy configuration files
-### Automatic process
-There is a CodeBuild process running everytime we commit and push changes to `atomiCoconut-infra` repository deploying all configuration files to AWS.
-At some point this process should be automated with Terraform. Today was manually setup in AWS CodeBuild.
-
-CodeBuild is using the `buildspec.yml` file in this repo which pretty much runs the `upload-all-to-s3.sh` script.
-
-In case this pipeline stops working we can still do it manually following the next steps.
-
-### Manually (not required as there is an automated deployment happening detailed above)
-1. In your local terminal run: 
-    - `./upload-sample-app-to-s3.sh` (only when changes are added to atomiCoconut/.ebextensions/* | atomiCoconut/.platform/* | docker-compose-beanstalk.yml )
-    - `./upload-conf-certbot-to-s3.sh` (only when changes are added to the certbot dir)
-    - `./upload-config-files-to-s3.sh` (only when changes are added to the config-files dir)
-    - `./upload-nested-stacks-to-s3.sh` (only when changes are added to the nested-stacks or nested-stacks-aco dirs)
-    - OR JUST DO `./upload-all-to-s3.sh` to upload the all of the above
-
 ## Deploy atomiCoconut infra and app
+### Terraform
+1. Create all app ssm parameters manually in Parameter Store (run this step only once)
+
+1. Deploy/Update/Destroy: 
+    - Using the atomiCoconut CLI (recommended)
+        1. Go to `atomiCoconut-infra/cli` directory
+        1. Run
+            ```
+            python3 aco.py
+            ```
+
+    - Manually run terraform commands
+        1. Go to `atomiCoconut-infra/terraform-aco` directory
+        1. Init terraform 
+            - For testing (`testing`)
+                ```
+                terraform init -backend-config=testing.backend.tfvars
+                ```
+            - For prod (`production`)
+                ```
+                terraform init -backend-config=production.backend.tfvars
+                ```
+        1. Deploy/Update
+            1. Terraform plan
+                - For testing (`testing`)
+                    ```
+                    terraform plan -var-file=testing.tfvars
+                    ```
+                - For prod (`production`)
+                    ```
+                    terraform plan -var-file=production.tfvars
+                    ```
+            1. Terraform apply
+                - For testing (`testing`)
+                    ```
+                    terraform apply -var-file=testing.tfvars
+                    ```
+                - For prod (`production`)
+                    ```
+                    terraform apply -var-file=production.tfvars
+                    ```
+        1. Destroy
+            1. Check the current `tfstate` environment
+                ```
+                cat .terraform/terraform.tfstate
+                ```
+            1. If you need to change the state environment (otherwise skip this) run the terraform init command detailed
+            1. Finally
+                ```
+                terraform destroy
+                ```
+
 ### CloudFormation
 1. Create all app ssm parameters manually in Parameter Store (run this step only once)
 1. In the root directory of this repo run:
@@ -51,57 +86,19 @@ In case this pipeline stops working we can still do it manually following the ne
       # check deployment progress
       aws cloudformation list-stacks --stack-status-filter CREATE_IN_PROGRESS | jq
       ```
-### Terraform
-1. Create all app ssm parameters manually in Parameter Store (run this step only once)
-1. Go to `atomiCoconut-infra/terraform-aco` directory
-1. Deploy/Update: 
-    - Using the script (recommended)
-        ```
-        sh terraform-aco.sh [ENVIRONMENT] [SKIP_INIT] [SKIP_APPLY]
-        ```
-        where:
-        - `ENVIRONMENT`: one of `testing` or `production`
-        - `SKIP_INIT`: whether skip the "terraform init" command or not. Avoid it after having run it at least once in that environment. One of `true` to skip it or `false` to run it.
-        - `SKIP_APPLY`: whether skip the "terraform apply" command or not. One of `true` to skip it or `false` to run it.
+## Deploy configuration files
+### Automatic process
+There is a CodeBuild process running everytime we commit and push changes to `atomiCoconut-infra` repository deploying all configuration files to AWS.
+At some point this process should be automated with Terraform. Today was manually setup in AWS CodeBuild.
 
-    - Manually run terraform commands:
-        1. Init terraform 
-            - For testing (`testing`)
-                ```
-                terraform init -backend-config=testing.backend.tfvars
-                ```
-            - For prod (`production`)
-                ```
-                terraform init -backend-config=production.backend.tfvars
-                ```
-        1. Terraform plan
-            - For testing (`testing`)
-                ```
-                terraform plan -var-file=testing.tfvars
-                ```
-            - For prod (`production`)
-                ```
-                terraform plan -var-file=production.tfvars
-                ```
-        1. Terraform apply
-            - For testing (`testing`)
-                ```
-                terraform apply -var-file=testing.tfvars
-                ```
-            - For prod (`production`)
-                ```
-                terraform apply -var-file=production.tfvars
-                ```
-1. Destroy
-    1. Check the current `tfstate` environment
-        ```
-        cat .terraform/terraform.tfstate
-        ```
-    1. If you need to change the state environment otherwise skip this. Using the script (recommended):
-        ```
-        sh terraform-aco.sh [ENVIRONMENT] false true
-        ``` 
-    1. Finally
-        ```
-        terraform destroy
-        ```
+CodeBuild is using the `buildspec.yml` file in this repo which pretty much runs the `upload-all-to-s3.sh` script.
+
+In case this pipeline stops working we can still do it manually following the next steps.
+
+### Manually (not required as there is an automated deployment happening detailed above)
+1. In your local terminal run: 
+    - `./upload-sample-app-to-s3.sh` (only when changes are added to atomiCoconut/.ebextensions/* | atomiCoconut/.platform/* | docker-compose-beanstalk.yml )
+    - `./upload-conf-certbot-to-s3.sh` (only when changes are added to the certbot dir)
+    - `./upload-config-files-to-s3.sh` (only when changes are added to the config-files dir)
+    - `./upload-nested-stacks-to-s3.sh` (only when changes are added to the nested-stacks or nested-stacks-aco dirs)
+    - OR JUST DO `./upload-all-to-s3.sh` to upload the all of the above
