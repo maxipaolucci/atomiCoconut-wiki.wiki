@@ -58,7 +58,7 @@ Infrastructure resources for atomiCoconut
                 terraform destroy
                 ```
 
-### CloudFormation
+### CloudFormation (is preferred to use the Terraform way)
 1. Create all app ssm parameters manually in Parameter Store (run this step only once)
 1. In the root directory of this repo run:
     - Testing:
