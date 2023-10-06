@@ -18,7 +18,7 @@ Infrastructure resources for atomiCoconut
             ```
 
     - Manually run terraform commands
-        1. Go to `atomiCoconut-infra/terraform-aco` directory
+        1. Go to `atomiCoconut-infra/terraform/aco` directory
         1. Init terraform 
             - For testing (`testing`)
                 ```
@@ -92,12 +92,21 @@ Infrastructure resources for atomiCoconut
       ```
 ## Deploy configuration files
 ### Automatic process
-There is a CodeBuild process running everytime we commit and push changes to `atomiCoconut-infra` repository deploying all configuration files to AWS.
-At some point this process should be automated with Terraform. Today was manually setup in AWS CodeBuild.
+There is a CodeBuild process running everytime we commit and push changes to `atomiCoconut-infra` repository in the `master` branch. It updates all configuration files in AWS S3.
 
 CodeBuild is using the `buildspec.yml` file in this repo which pretty much runs the `upload-all-to-s3.sh` script.
 
-In case this pipeline stops working we can still do it manually following the next steps.
+To manage the infra resources of this pipeline just use basic terraform commands
+1. Go to `atomiCoconut-infra/terraform/aco-infra` directory
+1. Run terraform commands
+    ```
+    terraform init #only once
+    terraform plan
+    terraform apply
+    terraform destroy
+    ```
+
+>**Note**: In case this pipeline stops working we can still do it manually following the next steps.
 
 ### Manually (not required as there is an automated deployment happening detailed above)
 1. In your local terminal run: 
