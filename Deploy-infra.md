@@ -91,7 +91,7 @@ Infrastructure resources for atomiCoconut
       aws cloudformation list-stacks --stack-status-filter CREATE_IN_PROGRESS | jq
       ```
 ## Deploy configuration files
-### Automatic process
+### Terraform
 There is a CodeBuild process running everytime we commit and push changes to `atomiCoconut-infra` repository in the `master` branch. It updates all configuration files in AWS S3.
 
 CodeBuild is using the `buildspec.yml` file in this repo which pretty much runs the `upload-all-to-s3.sh` script.
@@ -109,6 +109,8 @@ To manage the infra resources of this pipeline just use basic terraform commands
 >**Note**: In case this pipeline stops working we can still do it manually following the next steps.
 
 ### Manually (not required as there is an automated deployment happening detailed above)
+Just in case the CodeBuild project fails and we need to upload changes to the config files manually use this guide.
+
 1. In your local terminal run: 
     - `./upload-sample-app-to-s3.sh` (only when changes are added to atomiCoconut/.ebextensions/* | atomiCoconut/.platform/* | docker-compose-beanstalk.yml )
     - `./upload-conf-certbot-to-s3.sh` (only when changes are added to the certbot dir)
