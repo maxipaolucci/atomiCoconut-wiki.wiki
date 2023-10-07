@@ -7,15 +7,18 @@ Infrastructure resources for atomiCoconut
 
 1. Deploy/Update/Destroy: 
     - Using the atomiCoconut CLI (recommended)
-        1. Go to `atomiCoconut-infra/cli` directory
-        1. If required install dependencies
-            ```
-            pip3 install -r requirements.txt
-            ```
+        
+        - **Pre-requisites**: If required install dependencies
+            1. Go to `atomiCoconut-infra/cli` directory
+            2. Run
+                ```
+                pip3 install -r requirements.txt
+                ```
         1. Run
             ```
-            python3 aco.py
+            aco
             ```
+            >**Note**: an alias was setup in ~/.zshrc to allow this
 
     - Manually run terraform commands
         1. Go to `atomiCoconut-infra/terraform/aco` directory
