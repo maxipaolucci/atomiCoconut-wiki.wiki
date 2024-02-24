@@ -6,7 +6,7 @@
     ```
 1. Initialize mongo command line: 
     ```js
-    mongosh --port 27017 -u [MONGO_ROOT_USER] -p [MONGO_ROOT_PASSWORD] --authenticationDatabase admin`
+    mongosh --port 27017 -u [MONGO_ROOT_USER] -p [MONGO_ROOT_PASSWORD] --authenticationDatabase admin
     ```
    Where: 
    - MONGO_ROOT_USER is the username set in the mongo container section in the docker-compose.yml file and in .env file.
@@ -28,7 +28,7 @@
     1. stop running containers with **ctrl+c**
     1. run: 
         ```shell
-        docker-compose up
+        docker compose up
         ```
 
 ### Optional to load some backup data into the container if you have:
