@@ -77,11 +77,10 @@ In case the dummy certificates of something in the automated pipeline stop worki
             Where:
             - environment: empty for prod ("") or "testing" for testing environment
             - bkp_date: date of the backup to use in the format YYMMDD 
-    1. Setup **Certbot** to look for new certificates every 12hs (certificates are valid for 3 months). In **EC2 instance** run: 
+    1. The previous step will setup certbot to look for new certificates every 12hs (certificates are valid for 3 months). To check the renewal attempts in certbot container run: 
         ```
-        sh start_certbot_renew.sh
-        ```
-        > **Note**: to check the renewal attempts in certbot container run: `docker logs -t [certbot_container_id]`  
+        docker logs -t [certbot_container_id]
+        ```  
 
 
 ### To restore existing HTTPS certificates on EC2 instance (In case we reset the instance and got a new/empty one).
