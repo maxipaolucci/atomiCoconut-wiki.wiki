@@ -6,9 +6,16 @@ To fix the issue will be required to delete the cloudformation stack and deploy 
 
 ## HTTP Certificates expiring
 This could happen when the `certbot` container is down.
-1. Run: `docker ps` to check the container is up.
+1. Check the container is up with: 
+    ```
+    docker ps
+    ```
 1. If not then:
-    - If the `start_certbot_renew.sh` script **IS** present in the EC2 instance under the `/home/ec2-user` directory 
-      1. Run: `sh start_certbot_renew.sh` command to restart the process (this will restart the cerbot container)
-      1. Follow this [steps](./HTTPS-Setup#force-a-https-certificate-renew) to check and restart nginx
-    > **Note**: If the script **IS NOT** present then we probably need to redeploy the cloudformation stack due to something similar to what was described in [Nginx & Spot instances replacement](#nginx--spot-instances-replacement)
+    - If the `start_certbot_renew.sh` script **IS** present in the EC2 instance under the `/home/ec2-user` directory :
+      1. Restart the process by restarting the cerbot container: 
+          ```
+          sh start_certbot_renew.sh
+          ```
+      1. Follow this [steps](./HTTPS-Setup#force-a-https-certificate-renew) to check for new certificates and restart NGINX.
+
+    - If the script **IS NOT** present then we probably need to redeploy the whole environment due to something similar to what was described in [Nginx & Spot instances replacement](#nginx--spot-instances-replacement)

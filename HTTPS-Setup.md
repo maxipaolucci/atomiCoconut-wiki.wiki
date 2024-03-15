@@ -120,7 +120,7 @@ In case the dummy certificates of something in the automated pipeline stop worki
 
 ## How the automated pipeliene setup HTTPS 
 1. When the aCo App is deployed in Elastic Beanstalk, there is a couple of scripts being executed via `.ebextensions` ([check here](https://github.com/maxipaolucci/atomiCoconut/tree/master/.ebextensions))
-    - `02-retrieve-letsencrypt-and-certbot-config.config`: retrieves all files, scripts and docker compose files in this [directory](https://github.com/maxipaolucci/atomiCoconut-infra/tree/master/certbot) that where uploaded to S3 and leave them in EC2 /home/ec2-user directory.
+    - `02-retrieve-letsencrypt-and-certbot-config.config`: retrieves all files, scripts and docker compose files in this [directory](https://github.com/maxipaolucci/atomiCoconut-infra/tree/master/certbot) that were uploaded to S3 and puts them in EC2 /home/ec2-user directory.
     - `03-retrieve-https-certs-from-bkp.config`: executes `retrieve-letsencrypt-from-s3-bkp.sh` which will:
         1. Get the latest version of the certificates that where backup into S3 the last time the testing environment was up. 
         1. Execute `start_certbot_renew.sh` which will look for new certificates and setup a loop to look again every 12 hours.
@@ -140,13 +140,31 @@ docker logs -t [certbot_container_id]
     ```
     docker logs -t [certbot_container_id]
     ```
+    e.g.: 
+    ```
+    docker logs -t ec2-user-certbot-1
+    ```
 1. if needs a renew do: 
-    ```
-    docker exec -ti [certbot_container_id] certbot renew
-    ```
+    1. Run:
+        ```
+        docker exec -ti [certbot_container_id] certbot renew
+        ```
+        e.g.: 
+        ```
+        docker exec -ti ec2-user-certbot-1 certbot renew
+        ```
+    1. Backup the new certificate for the next deployment of the environment:
+        ```
+        sh backup_certbot_certs.sh elasticbeanstalk-ap-southeast-2-782522910439 [environment]
+        ```
+        Where: 
+        - environment: `testing` for testing and empty for `prod`
 1. reload nginx container: 
     ```
     sh reload_nginx.sh [environment]
     ```
-> **Note**: if certbot container is down check [here](./Troubleshootings#http-certificates-expiring)
+    Where: 
+    - environment: `testing` for testing and empty for `prod`
+
+> **Note**: If the certbot container is down check [here](./Troubleshootings#http-certificates-expiring)
 
