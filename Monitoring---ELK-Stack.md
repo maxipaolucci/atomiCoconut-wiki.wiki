@@ -1,5 +1,7 @@
 ## Design
-[Chart ELK Stack](https://app.diagrams.net/#G17CgIyGxMB1l1gzfqgc-maq4dZfi_k55Y)
+[ELK Stack Architecture diagram](https://github.com/maxipaolucci/atomiCoconut-wiki/wiki/Architecture#monitoring---elk-stack)
+
+This is the design [file](https://app.diagrams.net/#G17CgIyGxMB1l1gzfqgc-maq4dZfi_k55Y).
 
 ## Containers generating logs
 ### acserver
