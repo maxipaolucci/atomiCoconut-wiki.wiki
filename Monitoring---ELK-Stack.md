@@ -50,12 +50,12 @@ Empty files are not rotated, the configuration checks that by using pre/postrota
   ``` 
 
 ## AWS
-There is a cron in the EC2 instance (run `crontab -l` to list it) configured as: `echo "*/2 * * * * sh backup_logs.sh $BUCKET_NAME $ENVIRONMENT_TYPE"`.
+There is a cron in the EC2 instance (run `crontab -l` to list it) configured as: `*/2 * * * * sh backup_logs.sh $BUCKET_NAME $ENVIRONMENT_TYPE`.
 
 This cron runs every 2 minutes and basically **moves** all the logs collected at this moment in `/home/ec2-user/logs-bkp` (except nginx error logs) to the Elastic Beanstalk S3 bucket under the `atomiCoconut-<ENVIRONMENT>` folder.
 >>**NOTE**: All the nginx error logs are deleted as they are not being used currently.
 
-Once the files are in S3 they can be downloaded to be sent to a server running Filebeat > Logstash > ES to be digested.
+Once the files are in S3 they can be downloaded to be sent to a server running an ELK stack for digestion.
 
 #### Useful commands
 - To read cron logs run:
@@ -75,22 +75,22 @@ Should be started before starting kibana. If it is the first time it is started 
 
 1. Go to Kibana dev tools
 1. Run:
-```json
-PUT _template/geotemplate   
-{
-  "index_patterns": [
-    "nginx-access-*"   
-  ],
-  "settings": { },
-  "mappings": {
-    "properties": {
-      "geoip.location":{
-        "type": "geo_point"
+    ```json
+    PUT _template/geotemplate   
+    {
+      "index_patterns": [
+        "nginx-access-*"   
+      ],
+      "settings": { },
+      "mappings": {
+        "properties": {
+          "geoip.location":{
+            "type": "geo_point"
+          }
+        }
       }
     }
-  }
-}
-```
+    ```
 
 ### Filebeat and Logstash
 There is also Filebeat and Logstash. The first reads logs files in the `elk/logs/<SERVICE>/<ENVIRONMENT>` directory, log by log and sends them to Logstash (for more detail check filebeat.yml in `elk` directory). 
@@ -158,7 +158,7 @@ where:
   
     Or from the Kibana UI go to the Stack management section and select all indices and the remove.
 
-2. Stop the stack containers (filebeat and logstash) if running doing `CTRL+C`
+2. Stop the stack containers (filebeat and logstash) if running doing `CTRL+C` in the `elk` directory.
 3. Empty the `elk/filebeat/data` directory (but keep the `data` folder)
 4. Start the containers again: in `elk` by run 
     ```bash
